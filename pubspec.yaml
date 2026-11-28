@@ -50,6 +50,7 @@ dependencies:
   local_auth: ^3.0.2
   share_plus: ^13.3.1
   cross_file: ^0.3.5+5
+  firebase_crashlytics: ^6.1.0
 
 dev_dependencies:
   flutter_test:
