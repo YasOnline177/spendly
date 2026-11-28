@@ -6,6 +6,7 @@ import '../../budgets/application/budgets_provider.dart';
 import '../data/alert_store.dart';
 import '../data/notification_service.dart';
 import 'alert_logic.dart';
+import '../../../core/crash/crash_reporter.dart';
 
 final notificationServiceProvider = Provider<NotificationService>(
   (ref) => LocalNotificationService(),
@@ -56,6 +57,9 @@ class AlertController {
       await store.saveSentKeys(recorded);
     } catch (e, st) {
       debugPrint('Budget alert check failed: $e\n$st');
+      _ref
+          .read(crashReporterProvider)
+          .recordNonFatal(e, st, reason: 'budget alert check');
     }
   }
 }
