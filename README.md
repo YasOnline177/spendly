@@ -121,11 +121,13 @@ flutter analyze
 flutter test
 ```
 
-32 tests, including:
+140+ tests, including:
 - repository tests against real in-memory SQLite databases
-- a **schema migration test** that builds a v2 database and verifies it upgrades to v3 without losing data
-- **sync tests** with two simulated devices: uploads, downloads, edits, conflicts, deletions, budgets
-- widget tests for the add-transaction, login and auth-gate flows
+- a **schema migration test** that builds an old database and verifies it upgrades to the latest schema without losing data
+- **sync tests** with two simulated devices: uploads, downloads, edits, conflicts, deletions, budgets and recurring rules
+- **recurring transaction tests**: month ends, leap years, catching up after time away, and two devices generating the same repeat without duplicates
+- logic tests for search and filters, budget alerts (thresholds, once per month), app lock timing and CSV escaping
+- widget tests for the add-transaction, login, auth-gate, lock-screen and export flows
 
 CI runs analyze and tests on every push and builds a release APK.
 
@@ -154,9 +156,14 @@ If you change a Drift table, regenerate the database code with `dart run build_r
 
 ## Roadmap
 
-- [x] CSV export
 - [x] Recurring transactions
+- [x] CSV export
+- [x] Budget alerts
+- [x] App lock
+- [ ] Sinhala and Tamil localization
+- [ ] Spending insights (month-over-month comparison, end-of-month forecast)
 - [ ] Google sign-in
+- [ ] Receipt scanning
 - [ ] Server-timestamp sync cursor and cleanup of old deletions
 - [ ] Play Store release with a proper signing key
 

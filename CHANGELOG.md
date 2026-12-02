@@ -5,6 +5,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com), versioning follo
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 - Search transactions by category, note or amount
 - Filter transactions by type, categories and date range
