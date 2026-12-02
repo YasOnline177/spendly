@@ -52,6 +52,7 @@ Track income and expenses, set monthly budgets per category, and see where your 
 | Charts | fl_chart |
 | Testing | flutter_test, in-memory Drift databases, fake cloud |
 | CI | GitHub Actions (analyze, test, build APK) |
+| Monitoring | Firebase Crashlytics (release builds only) |
 
 ## Architecture
 
@@ -108,6 +109,10 @@ The conflict, deletion and two-device scenarios are covered by tests that run tw
 - Firestore rules (see [`firestore.rules`](firestore.rules)) only allow a user to read and write `users/{their uid}/**`, and only if the account's email is **verified**.
 - The app also gates the UI behind verification, but the server-side rule is what actually enforces it.
 - Firebase client config files in this repo are identifiers, not secrets. Access is controlled by the rules above.
+
+## Privacy
+
+Crash reports are sent only from release builds. They contain technical details (the error, stack trace, device model and app version) and the anonymous account id. The app does not attach email addresses or transaction data to them.
 
 ## Testing
 

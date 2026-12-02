@@ -15,7 +15,9 @@ import 'package:spendly_android/features/recurring/application/recurring_provide
 import 'package:spendly_android/features/alerts/application/alert_provider.dart';
 import 'package:spendly_android/features/lock/application/app_lock_provider.dart';
 import 'package:spendly_android/features/export/application/export_service.dart';
+import 'package:spendly_android/core/crash/crash_reporter.dart';
 
+import 'helpers/fake_crash_reporter.dart';
 import 'helpers/fake_file_sharer.dart';
 import 'helpers/fake_lock.dart';
 import 'helpers/fake_auth_repository.dart';
@@ -65,6 +67,7 @@ void main() {
   WidgetController.hitTestWarningShouldBeFatal = true;
   testWidgets('add a transaction and see it in the list', (tester) async {
     final sharer = FakeFileSharer();
+    final reporter = FakeCrashReporter();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -91,6 +94,7 @@ void main() {
             FakeBiometricAuthenticator(),
           ),
           exportServiceProvider.overrideWithValue(ExportService(sharer)),
+          crashReporterProvider.overrideWithValue(reporter),
         ],
         child: const SpendlyApp(),
       ),
@@ -120,5 +124,8 @@ void main() {
 
     expect(sharer.files, hasLength(1));
     expect(sharer.files.single.content, contains('Expense,Food,1500.00'));
+
+    // Crash reports are tagged with the signed-in account id.
+    expect(reporter.userIds, contains('test'));
   });
 }

@@ -15,6 +15,10 @@ import 'widgets/summary_card.dart';
 import '../../recurring/presentation/recurring_screen.dart';
 import '../../lock/application/app_lock_provider.dart';
 import '../../export/application/export_service.dart';
+import '../../../core/crash/crash_reporter.dart';
+
+/// Only true for builds made with --dart-define=TEST_CRASH=true.
+const _testCrashEnabled = bool.fromEnvironment('TEST_CRASH');
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -48,6 +52,8 @@ class HomeScreen extends ConsumerWidget {
                   _exportCsv(context, ref, onlyShown: false);
                 case 'export_shown':
                   _exportCsv(context, ref, onlyShown: true);
+                case 'test_crash':
+                  ref.read(crashReporterProvider).crashForTesting();
                 case 'lock':
                   _toggleAppLock(context, ref);
                 default:
@@ -67,6 +73,11 @@ class HomeScreen extends ConsumerWidget {
                   child: Text('Export $shown shown to CSV'),
                 ),
               const PopupMenuDivider(),
+              if (_testCrashEnabled)
+                const PopupMenuItem(
+                  value: 'test_crash',
+                  child: Text('Force a test crash'),
+                ),
               PopupMenuItem(
                 value: 'lock',
                 child: Text(

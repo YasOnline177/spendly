@@ -20,6 +20,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com), versioning follo
 - App lock can be turned on or off from the menu on the Home screen
 - Export transactions to a CSV file from the Home menu, shared through the system share sheet
 - Export only the results of the current search or filter
+- Crash reporting with Firebase Crashlytics (release builds only) so problems can be found and fixed faster
 
 ### Changed
 - Database upgraded to schema v4 (existing data is preserved)

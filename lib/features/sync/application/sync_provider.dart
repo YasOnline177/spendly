@@ -10,6 +10,7 @@ import '../../auth/application/auth_provider.dart';
 import '../../budgets/application/budgets_provider.dart';
 import '../../transactions/application/transactions_provider.dart';
 import '../../recurring/application/recurring_provider.dart';
+import '../../../core/crash/crash_reporter.dart';
 
 /// The cloud, or null when nobody is signed in with a verified email.
 final remoteStoreProvider = Provider<RemoteStore?>((ref) {
@@ -93,8 +94,11 @@ class SyncController extends Notifier<SyncState> {
           error: e.message,
         );
       }
-    } catch (_) {
+    } catch (e, st) {
       if (!_disposed) {
+        // Offline and permission problems are expected (SyncFailure above).
+        // Anything else is a bug worth knowing about.
+        ref.read(crashReporterProvider).recordNonFatal(e, st, reason: 'sync');
         state = SyncState(
           status: SyncStatus.error,
           lastSynced: state.lastSynced,

@@ -4,7 +4,9 @@ import 'package:spendly_android/data/models/budget.dart';
 import 'package:spendly_android/features/alerts/application/alert_provider.dart';
 import 'package:spendly_android/features/budgets/application/budget_calculations.dart';
 import 'package:spendly_android/features/budgets/application/budgets_provider.dart';
+import 'package:spendly_android/core/crash/crash_reporter.dart';
 
+import '../../helpers/fake_crash_reporter.dart';
 import '../../helpers/fake_alerts.dart';
 
 BudgetProgress _food(double spent) {
@@ -28,6 +30,11 @@ ProviderContainer _container({
   );
   addTearDown(container.dispose);
   return container;
+}
+
+class _BrokenAlertStore extends FakeAlertStore {
+  @override
+  Future<bool> isEnabled() async => throw StateError('storage broke');
 }
 
 void main() {
@@ -97,6 +104,25 @@ void main() {
 
       expect(store.sent.any((k) => k.startsWith('2020-01')), isFalse);
       expect(store.sent, isNotEmpty);
+    });
+
+    test('reports unexpected errors instead of crashing', () async {
+      final reporter = FakeCrashReporter();
+      final c = ProviderContainer(
+        overrides: [
+          alertStoreProvider.overrideWithValue(_BrokenAlertStore()),
+          notificationServiceProvider.overrideWithValue(service),
+          budgetProgressProvider.overrideWithValue([_food(4200)]),
+          crashReporterProvider.overrideWithValue(reporter),
+        ],
+      );
+      addTearDown(c.dispose);
+
+      await c.read(alertControllerProvider).check(); // must not throw
+
+      expect(reporter.errors, hasLength(1));
+      expect(reporter.errors.single.reason, 'budget alert check');
+      expect(service.attempts, 0);
     });
   });
 
