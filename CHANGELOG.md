@@ -5,7 +5,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com), versioning follo
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12-02
+## [1.1.0] - 2026-12-05
 
 ### Added
 - Search transactions by category, note or amount
