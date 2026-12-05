@@ -14,45 +14,51 @@ Track income and expenses, set monthly budgets per category, and see where your 
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/login.jpeg" width="200" alt="Login"><br><sub>Sign in</sub></td>
-    <td align="center"><img src="docs/screenshots/home.jpeg" width="200" alt="Home"><br><sub>Balance &amp; transactions</sub></td>
-    <td align="center"><img src="docs/screenshots/add-transaction.jpeg" width="200" alt="Add transaction"><br><sub>Add transaction</sub></td>
+    <td align="center"><img src="docs/screenshots/login.png" width="200" alt="Sign in"><br><sub>Sign in</sub></td>
+    <td align="center"><img src="docs/screenshots/home.png" width="200" alt="Home with search"><br><sub>Balance, search and transactions</sub></td>
+    <td align="center"><img src="docs/screenshots/filter.png" width="200" alt="Filters and sorting"><br><sub>Filters and sorting</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/budgets.jpeg" width="200" alt="Budgets"><br><sub>Monthly budgets</sub></td>
-    <td align="center"><img src="docs/screenshots/reports.jpeg" width="200" alt="Reports"><br><sub>Reports</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/screenshots/add-transaction.png" width="200" alt="Add a repeating transaction"><br><sub>Repeating transactions</sub></td>
+    <td align="center"><img src="docs/screenshots/recurring.png" width="200" alt="Recurring transactions"><br><sub>Recurring rules</sub></td>
+    <td align="center"><img src="docs/screenshots/budgets.png" width="200" alt="Monthly budgets"><br><sub>Monthly budgets</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/alert.png" width="200" alt="Budget alert notification"><br><sub>Budget alerts</sub></td>
+    <td align="center"><img src="docs/screenshots/lock.png" width="200" alt="App lock screen"><br><sub>App lock</sub></td>
+    <td align="center"><img src="docs/screenshots/reports.png" width="200" alt="Reports"><br><sub>Reports</sub></td>
   </tr>
 </table>
 
 ## Features
 
 - **Accounts:** email and password sign-up with **email verification**, sign-in, password reset
-- **Transactions:** add, edit, delete with **undo**; categories for income and expenses
-- **Budgets:** monthly limit per category with progress bars that turn orange near the limit and red when exceeded
+- **Transactions:** add, edit and delete with **undo**; categories for income and expenses
+- **Search, filter and sort:** by text, type, categories and date range
 - **Recurring transactions:** repeat weekly or monthly (rent, salary, subscriptions); missed repeats are created automatically and sync across devices without duplicates
+- **Budgets:** monthly limit per category with progress bars that turn orange near the limit and red when exceeded
 - **Budget alerts:** a notification when a category reaches 80% and 100% of its monthly budget, once per category per month, with an on/off switch
-- **App lock:** fingerprint, face or phone PIN to open the app, and again after 30 seconds away, with a lock screen that covers every screen
-- **CSV export:** share all transactions, or just the current search results, as a spreadsheet-ready CSV file
 - **Reports:** spending-by-category donut chart with a month picker, and a 6-month income vs. expense bar chart
 - **Offline-first:** everything works without a connection; changes sync automatically when online
 - **Cloud sync:** two-way sync with conflict resolution, plus a manual sync button and status line
 - **Per-user data:** each account gets its own local database, so users on a shared phone never see each other's data
+- **App lock:** fingerprint, face or phone PIN to open the app, and again after 30 seconds away, with a lock screen that covers every screen
+- **CSV export:** share all transactions, or just the current search results, as a spreadsheet-ready CSV file
 - **Polished UI:** Material 3, light and dark themes, empty/loading/error states, input validation
 
 ## Tech stack
 
-| Area | Choice |
-|---|---|
-| Framework | Flutter (Dart), Android |
-| State management | Riverpod (`Notifier`, `AsyncNotifier`) |
-| Local database | Drift (SQLite) with versioned migrations |
-| Auth | Firebase Authentication (email/password + verification) |
-| Cloud | Cloud Firestore with per-user security rules |
-| Charts | fl_chart |
-| Testing | flutter_test, in-memory Drift databases, fake cloud |
-| CI | GitHub Actions (analyze, test, build APK) |
-| Monitoring | Firebase Crashlytics (release builds only) |
+| Area             | Choice                                                  |
+| ---------------- | ------------------------------------------------------- |
+| Framework        | Flutter (Dart), Android                                 |
+| State management | Riverpod (`Notifier`, `AsyncNotifier`)                  |
+| Local database   | Drift (SQLite) with versioned migrations                |
+| Auth             | Firebase Authentication (email/password + verification) |
+| Cloud            | Cloud Firestore with per-user security rules            |
+| Charts           | fl_chart                                                |
+| Testing          | flutter_test, in-memory Drift databases, fake cloud     |
+| CI               | GitHub Actions (analyze, test, build APK)               |
+| Monitoring       | Firebase Crashlytics (release builds only)              |
 
 ## Architecture
 
@@ -93,13 +99,14 @@ Local writes never wait for the network. Every row carries sync metadata: a UUID
 1. **Pull:** download the user's cloud data and merge it. For the same item, the version with the newer `updatedAt` wins (last-write-wins).
 2. **Push:** upload every row still marked `dirty`, then mark it clean (only if it wasn't edited again during the upload).
 3. **Deletes** are soft deletes (`deleted = true`) so they can propagate to other devices.
-4. Pull runs *before* push, so an offline device fails fast instead of queueing writes that hang.
+4. Pull runs _before_ push, so an offline device fails fast instead of queueing writes that hang.
 
 Sync runs when the app opens, about 2 seconds after any change (debounced), and on demand.
 
 The conflict, deletion and two-device scenarios are covered by tests that run two simulated phones against a shared fake cloud.
 
 **Known limitations** (deliberate trade-offs for this version):
+
 - Each sync downloads the full collection. That's fine for personal-finance volumes; a larger app would use a server-timestamp cursor to download only changes.
 - Conflict resolution trusts device clocks.
 - Soft-deleted rows are never purged.
@@ -122,6 +129,7 @@ flutter test
 ```
 
 140+ tests, including:
+
 - repository tests against real in-memory SQLite databases
 - a **schema migration test** that builds an old database and verifies it upgrades to the latest schema without losing data
 - **sync tests** with two simulated devices: uploads, downloads, edits, conflicts, deletions, budgets and recurring rules
